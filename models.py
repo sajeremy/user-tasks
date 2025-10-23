@@ -19,6 +19,8 @@ class User(Base):
     email = Column(String(255), unique=True, nullable=False)
     phone_number = Column(String(20), unique=True, nullable=True)
 
+    tasks = relationship("Task", back_populates="user")
+
 
 class Task(Base):
     __tablename__ = "tasks"
