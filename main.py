@@ -117,7 +117,7 @@ def list_tasks(
 ):
     try:
         service = TaskService(db)
-        tasks = service.list_tasks(
+        tasks = service.get_tasks(
             user_id=user_id,
             status=status,
             offset=offset,
