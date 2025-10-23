@@ -10,6 +10,14 @@ class UserRepository:
         stmt = select(User).where(User.id == user_id)
         return self.db_session.execute(stmt).scalar_one_or_none()
 
+    def get_by_email(self, email: str) -> User | None:
+        stmt = select(User).where(User.email == email)
+        return self.db_session.execute(stmt).scalar_one_or_none()
+
+    def get_by_phone(self, phone_number: str) -> User | None:
+        stmt = select(User).where(User.phone_number == phone_number)
+        return self.db_session.execute(stmt).scalar_one_or_none()
+
     def get_all(self, offset: int = 0, limit: int = 10) -> list[User]:
         stmt = select(User).offset(offset).limit(limit)
         return list(self.db_session.execute(stmt).scalars().all())
