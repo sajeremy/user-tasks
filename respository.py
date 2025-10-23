@@ -1,5 +1,5 @@
 from models import User, Task, TaskStatus
-from sqlalchemy import select, asc, desc
+from sqlalchemy import select, asc, desc, func
 
 
 class UserRepository:
@@ -90,8 +90,8 @@ class TaskRepository:
     def get_count_by_status(
         self, status: TaskStatus, user_id: str | None = None
     ) -> int:
-        stmt = select(Task).where(Task.status == status)
+        stmt = select(func.count()).select_from(Task).where(Task.status == status)
 
         if user_id:
             stmt = stmt.where(Task.user_id == user_id)
-        return self.db_session.execute(stmt).scalars().count()
+        return self.db_session.execute(stmt).scalar()
