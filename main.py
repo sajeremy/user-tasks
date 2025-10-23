@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from db_manager import engine
 from respository import TaskStatus
 from service import UserService, TaskService
@@ -24,8 +24,17 @@ class UserUpdate(BaseModel):
     phone_number: str | None = None
 
 
+class UserResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    phone_number: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 ## User Endpoints
-@app.post("/users")
+@app.post("/users", response_model=UserResponse)
 def create_user(user_data: UserCreate, db: Session = Depends(get_db)):
     try:
         service = UserService(db)
@@ -35,7 +44,7 @@ def create_user(user_data: UserCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@app.get("/users/{user_id}")
+@app.get("/users/{user_id}", response_model=UserResponse)
 def get_user(user_id: str, db: Session = Depends(get_db)):
     try:
         service = UserService(db)
@@ -44,13 +53,13 @@ def get_user(user_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@app.get("/users")
+@app.get("/users", response_model=list[UserResponse])
 def get_users(offset: int = 0, limit: int = 10, db: Session = Depends(get_db)):
     service = UserService(db)
     return service.get_all_users(offset=offset, limit=limit)
 
 
-@app.put("/users/{user_id}")
+@app.put("/users/{user_id}", response_model=UserResponse)
 def update_user(user_id: str, user_data: UserUpdate, db: Session = Depends(get_db)):
     try:
         service = UserService(db)
@@ -84,8 +93,19 @@ class TaskUpdate(BaseModel):
     due_date: datetime | None = None
 
 
+class TaskResponse(BaseModel):
+    id: str
+    title: str
+    user_id: str
+    due_date: datetime
+    status: TaskStatus
+    idempotency_key: str | None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 ## Task Endpoints
-@app.post("/tasks")
+@app.post("/tasks", response_model=TaskResponse)
 def create_task(task_data: TaskCreate, db: Session = Depends(get_db)):
     try:
         service = TaskService(db)
@@ -95,7 +115,7 @@ def create_task(task_data: TaskCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@app.get("/tasks/{task_id}")
+@app.get("/tasks/{task_id}", response_model=TaskResponse)
 def get_task(task_id: str, db: Session = Depends(get_db)):
     try:
         service = TaskService(db)
@@ -104,7 +124,7 @@ def get_task(task_id: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@app.get("/tasks")
+@app.get("/tasks", response_model=list[TaskResponse])
 def list_tasks(
     user_id: str | None = Query(None, description="Filter by user ID"),
     status: TaskStatus | None = Query(None, description="Filter by status"),
@@ -129,7 +149,7 @@ def list_tasks(
         raise HTTPException(status_code=404, detail=str(e))
 
 
-@app.put("/tasks/{task_id}")
+@app.put("/tasks/{task_id}", response_model=TaskResponse)
 def update_task(task_id: str, task_data: TaskUpdate, db: Session = Depends(get_db)):
     try:
         service = TaskService(db)
